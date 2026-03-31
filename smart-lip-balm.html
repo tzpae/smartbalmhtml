@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Lip Balm — IoT Beauty</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=Playfair+Display:ital,wght@1,400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --rose:      #e8748a;
+      --rose-deep: #c44d6a;
+      --blush:     #f9dde4;
+      --blush-mid: #f0b8c8;
+      --cream:     #fdf6f0;
+      --plum:      #6b3050;
+      --plum-mid:  #9b4f72;
+      --gold:      #c9a96e;
+      --charcoal:  #1a1118;
+      --soft-gray: #7a6873;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--charcoal);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.6;
+    }
+
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 4rem;
+      background: rgba(253,246,240,0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(232,116,138,0.15);
+    }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--plum);
+    }
+    .nav-logo span { color: var(--rose); font-style: italic; }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--soft-gray);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--rose); }
+    .nav-cta {
+      background: var(--rose);
+      color: #fff;
+      border: none;
+      padding: 0.65rem 1.8rem;
+      border-radius: 50px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .nav-cta:hover { background: var(--rose-deep); transform: translateY(-1px); }
+
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 8rem 4rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      right: -15%;
+      top: -10%;
+      width: 70vw;
+      height: 110vh;
+      background: radial-gradient(ellipse at 60% 40%, #f9dde4 0%, #fce8ef 30%, transparent 70%);
+      border-radius: 50%;
+      z-index: 0;
+    }
+    .hero-content { position: relative; z-index: 2; }
+    .hero-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--plum), var(--rose));
+      color: #fff;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.45rem 1.2rem;
+      border-radius: 50px;
+      margin-bottom: 2rem;
+      animation: fadeUp 0.8s ease both;
+    }
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3.5rem, 6vw, 5.5rem);
+      font-weight: 300;
+      line-height: 1.05;
+      color: var(--plum);
+      margin-bottom: 1rem;
+      animation: fadeUp 0.8s 0.1s ease both;
+    }
+    .hero-title em { font-style: italic; color: var(--rose); display: block; }
+    .hero-subtitle {
+      font-size: 1rem;
+      color: var(--soft-gray);
+      line-height: 1.7;
+      max-width: 420px;
+      margin-bottom: 2.5rem;
+      animation: fadeUp 0.8s 0.2s ease both;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      animation: fadeUp 0.8s 0.3s ease both;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+      color: #fff;
+      border: none;
+      padding: 1rem 2.5rem;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      box-shadow: 0 8px 28px rgba(196,77,106,0.35);
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(196,77,106,0.45); }
+    .btn-ghost {
+      background: transparent;
+      border: 1.5px solid var(--blush-mid);
+      color: var(--plum);
+      padding: 1rem 2.2rem;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: border-color 0.3s, color 0.3s;
+    }
+    .btn-ghost:hover { border-color: var(--rose); color: var(--rose); }
+
+    .hero-visual {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 600px;
+    }
+    .product-mockup {
+      width: 220px;
+      height: 480px;
+      background: linear-gradient(160deg, #f5c6d5 0%, #e8899f 50%, #c44d6a 100%);
+      border-radius: 50px 50px 28px 28px;
+      position: relative;
+      box-shadow: 0 40px 80px rgba(196,77,106,0.3), 0 10px 30px rgba(196,77,106,0.2), inset 0 2px 4px rgba(255,255,255,0.5);
+      animation: float 5s ease-in-out infinite;
+    }
+    .product-cap {
+      width: 110px;
+      height: 95px;
+      background: linear-gradient(160deg, #f9c2d0, #e8899f);
+      border-radius: 50% 50% 30% 30% / 60% 60% 40% 40%;
+      position: absolute;
+      top: -85px;
+      left: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 10px 30px rgba(196,77,106,0.25), inset 0 2px 4px rgba(255,255,255,0.4);
+    }
+    .product-band {
+      position: absolute;
+      top: 70px;
+      left: 0; right: 0;
+      height: 28px;
+      background: linear-gradient(90deg, #c8a0ac, #e8c0ca, #c8a0ac);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .product-text {
+      position: absolute;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%) rotate(90deg);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: rgba(255,255,255,0.7);
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+    .product-led {
+      position: absolute;
+      top: 130px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #7ee8fa;
+      box-shadow: 0 0 10px #7ee8fa, 0 0 20px #7ee8fa;
+      animation: pulse-led 2s ease-in-out infinite;
+    }
+    .product-btn {
+      position: absolute;
+      top: 155px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #e8c5ce, #c4808f);
+      border: 2px solid rgba(255,255,255,0.3);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .product-port {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 36px;
+      height: 10px;
+      border-radius: 5px;
+      background: rgba(0,0,0,0.25);
+    }
+    .floating-tag {
+      position: absolute;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 0.9rem 1.3rem;
+      box-shadow: 0 10px 30px rgba(196,77,106,0.15);
+      animation: float-tag 4s ease-in-out infinite;
+    }
+    .floating-tag.t1 { top: 80px; left: -60px; animation-delay: 0s; }
+    .floating-tag.t2 { top: 220px; right: -80px; animation-delay: 1s; }
+    .floating-tag.t3 { bottom: 100px; left: -50px; animation-delay: 2s; }
+    .ft-icon { font-size: 1.3rem; margin-bottom: 0.2rem; }
+    .ft-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--soft-gray); }
+    .ft-value { font-size: 0.82rem; font-weight: 500; color: var(--plum); }
+
+    .marquee-wrap { overflow: hidden; background: var(--plum); padding: 1rem 0; }
+    .marquee-track {
+      display: flex;
+      gap: 3rem;
+      animation: marquee 18s linear infinite;
+      width: max-content;
+    }
+    .marquee-item {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      font-weight: 300;
+      font-style: italic;
+      color: rgba(255,255,255,0.7);
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+    .marquee-dot { color: var(--rose); font-style: normal; margin: 0 0.5rem; }
+
+    .features { padding: 7rem 4rem; max-width: 1200px; margin: 0 auto; }
+    .section-label { font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--rose); margin-bottom: 1rem; }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 300;
+      color: var(--plum);
+      line-height: 1.15;
+      margin-bottom: 4rem;
+      max-width: 480px;
+    }
+    .section-title em { font-style: italic; color: var(--rose); }
+
+    .features-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 2rem; }
+    .feature-card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 2.5rem;
+      border: 1px solid rgba(232,116,138,0.1);
+      box-shadow: 0 4px 24px rgba(196,77,106,0.06);
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--blush) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .feature-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(196,77,106,0.14); }
+    .fc-icon {
+      width: 56px; height: 56px;
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .fc-icon.rose { background: linear-gradient(135deg,#fce8ef,#f9c5d4); }
+    .fc-icon.plum { background: linear-gradient(135deg,#e8d5ea,#d4b0d6); }
+    .fc-icon.gold { background: linear-gradient(135deg,#faecd6,#f0d8a8); }
+    .fc-icon.teal { background: linear-gradient(135deg,#d4f0ee,#a8e0dc); }
+    .fc-name { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; font-weight: 600; color: var(--plum); margin-bottom: 0.6rem; }
+    .fc-desc { font-size: 0.88rem; color: var(--soft-gray); line-height: 1.7; }
+
+    .modes-section {
+      background: var(--plum);
+      padding: 7rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .modes-section::before {
+      content: '';
+      position: absolute;
+      top: -50%; right: -10%;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(232,116,138,0.15) 0%, transparent 70%);
+    }
+    .modes-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+    .modes-content .section-label { color: var(--blush-mid); }
+    .modes-content .section-title { color: #fff; margin-bottom: 3rem; }
+    .mode-card {
+      display: flex; align-items: center; gap: 1.5rem;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 1.2rem;
+      cursor: pointer;
+      transition: background 0.3s, border-color 0.3s, transform 0.2s;
+    }
+    .mode-card:hover, .mode-card.active {
+      background: rgba(232,116,138,0.15);
+      border-color: var(--rose);
+      transform: translateX(8px);
+    }
+    .mode-dot {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .mode-dot.light { background: linear-gradient(135deg,#fce8ef,#f9c5d4); }
+    .mode-dot.medium { background: linear-gradient(135deg,#d4b0d6,#c290c4); }
+    .mode-dot.heavy { background: linear-gradient(135deg,#e8899f,#c44d6a); }
+    .mode-info { flex: 1; }
+    .mode-name { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 600; color: #fff; margin-bottom: 0.2rem; }
+    .mode-desc { font-size: 0.8rem; color: rgba(255,255,255,0.55); }
+    .mode-berries { font-size: 1rem; letter-spacing: -2px; }
+
+    .intensity-visual { display: flex; flex-direction: column; align-items: stretch; gap: 0.5rem; }
+    .iv-bar-wrap { width: 100%; margin-bottom: 1rem; }
+    .iv-bar-label { display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.75rem; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.1em; }
+    .iv-bar { height: 10px; border-radius: 50px; background: rgba(255,255,255,0.1); overflow: hidden; }
+    .iv-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg, var(--blush-mid), var(--rose)); transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+    .strawberry-display { text-align: center; margin-top: 2rem; font-size: 3rem; line-height: 1; letter-spacing: -4px; filter: drop-shadow(0 4px 12px rgba(232,116,138,0.5)); transition: font-size 0.4s; }
+
+    .app-section { padding: 7rem 4rem; max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+    .phone-mockup {
+      width: 260px; height: 520px;
+      background: #1a1118;
+      border-radius: 40px;
+      padding: 16px;
+      box-shadow: 0 40px 80px rgba(26,17,24,0.25), 0 0 0 1px rgba(255,255,255,0.06);
+      position: relative;
+      margin: 0 auto;
+    }
+    .phone-screen {
+      width: 100%; height: 100%;
+      background: linear-gradient(160deg,#1e1225,#2a1830);
+      border-radius: 28px;
+      overflow: hidden;
+      padding: 28px 16px 20px;
+    }
+    .ps-top { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+    .ps-back { color: rgba(255,255,255,0.4); font-size: 0.75rem; }
+    .ps-title { font-size: 0.85rem; font-weight: 500; color: #fff; flex: 1; text-align: center; }
+    .ps-status { font-size: 0.6rem; color: #7ee8a2; background: rgba(126,232,162,0.1); padding: 2px 8px; border-radius: 10px; }
+    .ps-section-label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.15em; color: rgba(255,255,255,0.35); margin-bottom: 10px; }
+    .ps-modes { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 20px; }
+    .ps-mode-btn {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 0.6rem;
+      color: rgba(255,255,255,0.5);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .ps-mode-btn.active { background: rgba(232,116,138,0.2); border-color: var(--rose); color: var(--rose); }
+    .ps-mode-icon { font-size: 1rem; margin-bottom: 4px; }
+    .ps-info-row {
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .ps-info-icon { font-size: 0.9rem; }
+    .ps-info-text { font-size: 0.65rem; color: rgba(255,255,255,0.5); }
+    .ps-info-value { font-size: 0.7rem; color: #fff; font-weight: 500; }
+    .battery-bar { height: 6px; border-radius: 10px; background: rgba(255,255,255,0.1); margin-top: 6px; overflow: hidden; }
+    .battery-fill { height: 100%; width: 78%; border-radius: 10px; background: linear-gradient(90deg,#7ee8a2,#4ddb80); }
+    .phone-notch { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); width: 80px; height: 20px; background: #1a1118; border-radius: 0 0 14px 14px; z-index: 10; }
+
+    .mirror-section { background: linear-gradient(135deg,#fdf1f5,var(--cream)); padding: 7rem 4rem; }
+    .mirror-inner { max-width: 1100px; margin: 0 auto; }
+    .mirror-steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 2rem; margin-top: 4rem; }
+    .mirror-step { text-align: center; position: relative; }
+    .mirror-step::after { content: '→'; position: absolute; right: -1rem; top: 60px; color: var(--blush-mid); font-size: 1.5rem; }
+    .mirror-step:last-child::after { display: none; }
+    .ms-num { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg,var(--rose),var(--rose-deep)); color: #fff; font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; }
+    .ms-visual { width: 100px; height: 220px; margin: 0 auto 1.5rem; position: relative; }
+    .ms-stick { width: 60px; height: 180px; background: linear-gradient(160deg,#f5c6d5,#e8899f); border-radius: 30px 30px 16px 16px; margin: 0 auto; position: relative; box-shadow: 0 10px 30px rgba(196,77,106,0.2); }
+    .ms-cap { width: 40px; height: 40px; background: linear-gradient(160deg,#f9c2d0,#e8899f); border-radius: 50% 50% 20% 20% / 50% 50% 30% 30%; position: absolute; top: -35px; left: 50%; transform: translateX(-50%); }
+    .ms-mirror { width: 52px; height: 70px; background: linear-gradient(135deg,rgba(255,255,255,0.9),rgba(200,220,240,0.7)); border-radius: 6px; position: absolute; right: -15px; top: 30px; box-shadow: inset 0 2px 6px rgba(255,255,255,0.8), 0 4px 12px rgba(0,0,0,0.1); }
+    .ms-title { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 600; color: var(--plum); margin-bottom: 0.5rem; }
+    .ms-desc { font-size: 0.82rem; color: var(--soft-gray); }
+
+    .specs-section { padding: 7rem 4rem; max-width: 1100px; margin: 0 auto; }
+    .specs-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.5rem; margin-top: 4rem; }
+    .spec-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      border: 1px solid rgba(232,116,138,0.1);
+      box-shadow: 0 4px 16px rgba(196,77,106,0.05);
+      transition: transform 0.3s;
+    }
+    .spec-card:hover { transform: translateY(-4px); }
+    .spec-icon { font-size: 2rem; margin-bottom: 1rem; }
+    .spec-value { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 600; color: var(--plum); line-height: 1; margin-bottom: 0.3rem; }
+    .spec-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--soft-gray); }
+
+    .cta-section {
+      background: linear-gradient(135deg, var(--plum) 0%, #4a1e35 100%);
+      padding: 8rem 4rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 20% 50%, rgba(232,116,138,0.12) 0%, transparent 50%), radial-gradient(ellipse at 80% 50%, rgba(201,169,110,0.08) 0%, transparent 50%);
+    }
+    .cta-inner { position: relative; z-index: 2; }
+    .cta-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.5rem,5vw,4.5rem); font-weight: 300; color: #fff; line-height: 1.1; margin-bottom: 1.5rem; }
+    .cta-title em { color: var(--blush-mid); font-style: italic; }
+    .cta-sub { font-size: 1rem; color: rgba(255,255,255,0.55); margin-bottom: 3rem; }
+    .price-tag { display: inline-block; font-family: 'Cormorant Garamond', serif; font-size: 3.5rem; font-weight: 300; color: var(--gold); margin-bottom: 2rem; }
+    .price-tag sup { font-size: 1.5rem; vertical-align: super; }
+    .cta-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn-gold { background: linear-gradient(135deg,var(--gold),#b08840); color: #fff; border: none; padding: 1.1rem 3rem; border-radius: 50px; font-size: 0.9rem; letter-spacing: 0.06em; cursor: pointer; box-shadow: 0 8px 24px rgba(201,169,110,0.35); transition: transform 0.25s, box-shadow 0.25s; }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(201,169,110,0.5); }
+    .btn-outline-white { background: transparent; border: 1.5px solid rgba(255,255,255,0.25); color: rgba(255,255,255,0.8); padding: 1.1rem 2.5rem; border-radius: 50px; font-size: 0.9rem; letter-spacing: 0.06em; cursor: pointer; transition: border-color 0.3s, color 0.3s; }
+    .btn-outline-white:hover { border-color: var(--blush-mid); color: var(--blush-mid); }
+
+    footer { background: var(--charcoal); padding: 3rem 4rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: rgba(255,255,255,0.6); }
+    .footer-logo span { color: var(--rose); font-style: italic; }
+    .footer-copy { font-size: 0.75rem; color: rgba(255,255,255,0.3); letter-spacing: 0.06em; }
+    .footer-links { display: flex; gap: 2rem; }
+    .footer-links a { font-size: 0.75rem; color: rgba(255,255,255,0.35); text-decoration: none; letter-spacing: 0.1em; text-transform: uppercase; transition: color 0.3s; }
+    .footer-links a:hover { color: var(--rose); }
+
+    @keyframes fadeUp { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-18px);} }
+    @keyframes float-tag { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+    @keyframes pulse-led { 0%,100%{box-shadow:0 0 6px #7ee8fa,0 0 14px #7ee8fa;} 50%{box-shadow:0 0 14px #7ee8fa,0 0 28px #7ee8fa,0 0 40px rgba(126,232,250,0.4);} }
+    @keyframes marquee { from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+    .reveal { opacity:0; transform:translateY(32px); transition:opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+
+    @media (max-width: 900px) {
+      nav { padding: 1rem 2rem; }
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 7rem 2rem 4rem; }
+      .hero::after { display: none; }
+      .hero-visual { height: 300px; margin-top: 3rem; }
+      .product-mockup { width: 140px; height: 300px; border-radius: 35px 35px 18px 18px; }
+      .product-cap { width: 70px; height: 60px; top: -54px; }
+      .features { padding: 4rem 2rem; }
+      .features-grid { grid-template-columns: 1fr; }
+      .modes-section { padding: 4rem 2rem; }
+      .modes-inner { grid-template-columns: 1fr; gap: 2rem; }
+      .app-section { grid-template-columns: 1fr; gap: 3rem; padding: 4rem 2rem; }
+      .mirror-section { padding: 4rem 2rem; }
+      .mirror-steps { grid-template-columns: 1fr; }
+      .mirror-step::after { display: none; }
+      .specs-section { padding: 4rem 2rem; }
+      .specs-grid { grid-template-columns: repeat(2,1fr); }
+      .cta-section { padding: 5rem 2rem; }
+      footer { padding: 2rem; flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Smart<span>Balm</span></div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#modes">Intensity</a></li>
+    <li><a href="#app">App</a></li>
+    <li><a href="#mirror">Mirror</a></li>
+    <li><a href="#specs">Specs</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Pre-Order</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">✦ IoT-Powered Beauty Innovation</div>
+    <h1 class="hero-title">
+      Intelligence <em>meets beauty</em>
+    </h1>
+    <p class="hero-subtitle">
+      The world's first smart lip balm with personalized flavor intensity control, retractable mirror, and companion app — beauty reimagined for the modern era.
+    </p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Shop Now</button>
+      <button class="btn-ghost" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">Explore Features</button>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="floating-tag t1">
+      <div class="ft-icon">🍓</div>
+      <div class="ft-label">Flavor</div>
+      <div class="ft-value">Strawberry</div>
+    </div>
+    <div class="product-mockup">
+      <div class="product-cap"></div>
+      <div class="product-band"></div>
+      <div class="product-led"></div>
+      <div class="product-btn"></div>
+      <div class="product-text">Smart Lip Balm</div>
+      <div class="product-port"></div>
+    </div>
+    <div class="floating-tag t2">
+      <div class="ft-icon">🔋</div>
+      <div class="ft-label">Battery</div>
+      <div class="ft-value">78%</div>
+    </div>
+    <div class="floating-tag t3">
+      <div class="ft-icon">💧</div>
+      <div class="ft-label">Mode</div>
+      <div class="ft-value">Medium</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marqueeTrack">
+    <span class="marquee-item">Strawberry Essence <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Retractable Mirror <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">IoT Connected <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">USB-C Rechargeable <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">3 Intensity Modes <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Smart Lip Care <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Strawberry Essence <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Retractable Mirror <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">IoT Connected <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">USB-C Rechargeable <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">3 Intensity Modes <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Smart Lip Care <span class="marquee-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <p class="section-label reveal">What makes it special</p>
+  <h2 class="section-title reveal">Crafted for <em>intelligent</em> beauty routines</h2>
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <div class="fc-icon rose">🍓</div>
+      <div class="fc-name">Adjustable Flavor Essence</div>
+      <div class="fc-desc">Control the intensity of strawberry (or your preferred) flavor essence across three precise modes — Light, Medium, and Heavy — tailored exactly to your taste.</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="fc-icon plum">📡</div>
+      <div class="fc-name">IoT Enabled</div>
+      <div class="fc-desc">Your balm remembers your last used mode and syncs seamlessly with the companion app. Adjust settings from your phone, anytime, anywhere.</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="fc-icon gold">🪞</div>
+      <div class="fc-name">Retractable Mirror</div>
+      <div class="fc-desc">A sleek built-in slide-out mirror reveals itself at a gentle push, giving you precision application wherever you are — no extra mirror needed.</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="fc-icon teal">⚡</div>
+      <div class="fc-name">USB-C Rechargeable</div>
+      <div class="fc-desc">Modern USB-C charging keeps you powered up. The LED battery indicator glows to show you exactly how much charge remains at all times.</div>
+    </div>
+  </div>
+</section>
+
+<!-- INTENSITY MODES -->
+<section class="modes-section" id="modes">
+  <div class="modes-inner">
+    <div class="modes-content">
+      <p class="section-label">Flavor Control</p>
+      <h2 class="section-title reveal">Three modes, <em>infinite</em> expression</h2>
+      <div class="mode-card active" id="mode-light" onclick="setMode('light')">
+        <div class="mode-dot light">🌸</div>
+        <div class="mode-info">
+          <div class="mode-name">Light</div>
+          <div class="mode-desc">Subtle &amp; mild strawberry essence</div>
+        </div>
+        <div class="mode-berries">🍓</div>
+      </div>
+      <div class="mode-card" id="mode-medium" onclick="setMode('medium')">
+        <div class="mode-dot medium">💜</div>
+        <div class="mode-info">
+          <div class="mode-name">Medium</div>
+          <div class="mode-desc">Balanced strawberry flavor</div>
+        </div>
+        <div class="mode-berries">🍓🍓</div>
+      </div>
+      <div class="mode-card" id="mode-heavy" onclick="setMode('heavy')">
+        <div class="mode-dot heavy">🌹</div>
+        <div class="mode-info">
+          <div class="mode-name">Heavy</div>
+          <div class="mode-desc">Rich &amp; intense strawberry essence</div>
+        </div>
+        <div class="mode-berries">🍓🍓🍓</div>
+      </div>
+    </div>
+    <div class="intensity-visual reveal">
+      <div class="iv-bar-wrap">
+        <div class="iv-bar-label"><span>Essence Intensity</span><span id="pct-label">33%</span></div>
+        <div class="iv-bar"><div class="iv-fill" id="iv-fill" style="width:33%"></div></div>
+      </div>
+      <div class="iv-bar-wrap">
+        <div class="iv-bar-label"><span>Fragrance Output</span><span id="frag-label">28%</span></div>
+        <div class="iv-bar"><div class="iv-fill" id="frag-fill" style="width:28%"></div></div>
+      </div>
+      <div class="iv-bar-wrap">
+        <div class="iv-bar-label"><span>Hydration Blend</span><span id="hyd-label">55%</span></div>
+        <div class="iv-bar"><div class="iv-fill" id="hyd-fill" style="width:55%"></div></div>
+      </div>
+      <div class="strawberry-display" id="berry-display">🍓</div>
+    </div>
+  </div>
+</section>
+
+<!-- APP INTEGRATION -->
+<section class="app-section" id="app">
+  <div class="reveal">
+    <p class="section-label">Companion App</p>
+    <h2 class="section-title">Your beauty, <em>connected</em></h2>
+    <p style="font-size:0.9rem;color:var(--soft-gray);line-height:1.7;margin-bottom:2rem;">
+      The SmartBalm app gives you full control at your fingertips. Switch flavor intensity modes, monitor battery levels, and track your usage history — all from a beautiful, intuitive interface.
+    </p>
+    <ul style="list-style:none;display:flex;flex-direction:column;gap:1rem;">
+      <li style="display:flex;align-items:center;gap:1rem;font-size:0.85rem;color:var(--soft-gray);">
+        <span style="width:32px;height:32px;min-width:32px;background:linear-gradient(135deg,#fce8ef,#f9c5d4);border-radius:8px;display:flex;align-items:center;justify-content:center;">🎛️</span>
+        Remote mode switching via Bluetooth
+      </li>
+      <li style="display:flex;align-items:center;gap:1rem;font-size:0.85rem;color:var(--soft-gray);">
+        <span style="width:32px;height:32px;min-width:32px;background:linear-gradient(135deg,#d4f0ee,#a8e0dc);border-radius:8px;display:flex;align-items:center;justify-content:center;">🔋</span>
+        Real-time battery percentage display
+      </li>
+      <li style="display:flex;align-items:center;gap:1rem;font-size:0.85rem;color:var(--soft-gray);">
+        <span style="width:32px;height:32px;min-width:32px;background:linear-gradient(135deg,#e8d5ea,#d4b0d6);border-radius:8px;display:flex;align-items:center;justify-content:center;">🕐</span>
+        Last used mode memory &amp; history
+      </li>
+      <li style="display:flex;align-items:center;gap:1rem;font-size:0.85rem;color:var(--soft-gray);">
+        <span style="width:32px;height:32px;min-width:32px;background:linear-gradient(135deg,#faecd6,#f0d8a8);border-radius:8px;display:flex;align-items:center;justify-content:center;">🔔</span>
+        Low battery &amp; refill reminders
+      </li>
+    </ul>
+  </div>
+  <div class="reveal" style="display:flex;justify-content:center;">
+    <div class="phone-mockup">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="ps-top">
+          <span class="ps-back">‹</span>
+          <span class="ps-title">Smart Lip Balm</span>
+          <span class="ps-status">● Connected</span>
+        </div>
+        <div class="ps-section-label">Flavor Intensity</div>
+        <div class="ps-modes">
+          <div class="ps-mode-btn" id="app-light" onclick="appMode('light',this)">
+            <div class="ps-mode-icon">☀️</div>Light
+          </div>
+          <div class="ps-mode-btn" id="app-medium" onclick="appMode('medium',this)">
+            <div class="ps-mode-icon">🌤️</div>Medium
+          </div>
+          <div class="ps-mode-btn active" id="app-heavy" onclick="appMode('heavy',this)">
+            <div class="ps-mode-icon">🌟</div>Heavy
+          </div>
+        </div>
+        <div class="ps-info-row">
+          <span class="ps-info-icon">🕐</span>
+          <div>
+            <div class="ps-info-text">Last Used</div>
+            <div class="ps-info-value" id="app-last">Heavy</div>
+          </div>
+        </div>
+        <div class="ps-info-row">
+          <span class="ps-info-icon">🔋</span>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="ps-info-text">Battery</div>
+              <div class="ps-info-value">78%</div>
+            </div>
+            <div class="battery-bar"><div class="battery-fill"></div></div>
+          </div>
+        </div>
+        <div class="ps-info-row">
+          <span class="ps-info-icon">📡</span>
+          <div>
+            <div class="ps-info-text">Bluetooth</div>
+            <div class="ps-info-value" style="color:#7ee8a2;">Active</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MIRROR MECHANISM -->
+<section class="mirror-section" id="mirror">
+  <div class="mirror-inner">
+    <p class="section-label reveal">Built-in Mirror</p>
+    <h2 class="section-title reveal">Precision application, <em>always</em> with you</h2>
+    <div class="mirror-steps">
+      <div class="mirror-step reveal">
+        <div class="ms-num">1</div>
+        <div class="ms-visual">
+          <div class="ms-stick"><div class="ms-cap"></div></div>
+        </div>
+        <div class="ms-title">Closed</div>
+        <div class="ms-desc">Sleek, compact form — slides into any bag or pocket with ease</div>
+      </div>
+      <div class="mirror-step reveal">
+        <div class="ms-num">2</div>
+        <div class="ms-visual">
+          <div style="position:relative;width:60px;margin:0 auto;">
+            <div class="ms-stick"><div class="ms-cap"></div></div>
+            <div style="width:38px;height:50px;background:linear-gradient(135deg,rgba(255,255,255,0.7),rgba(200,220,240,0.5));border-radius:5px;position:absolute;right:-20px;top:40px;opacity:0.5;box-shadow:0 2px 8px rgba(0,0,0,0.08);"></div>
+          </div>
+        </div>
+        <div class="ms-title">Slide to Open</div>
+        <div class="ms-desc">Push upward gently to reveal the built-in mirror panel</div>
+      </div>
+      <div class="mirror-step reveal">
+        <div class="ms-num">3</div>
+        <div class="ms-visual">
+          <div style="position:relative;width:60px;margin:0 auto;">
+            <div class="ms-stick"><div class="ms-cap"></div></div>
+            <div class="ms-mirror"></div>
+          </div>
+        </div>
+        <div class="ms-title">Mirror Open</div>
+        <div class="ms-desc">Small, clear mirror for precise, confident lip application</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SPECS -->
+<section class="specs-section" id="specs">
+  <p class="section-label reveal">Specifications</p>
+  <h2 class="section-title reveal">Every detail, <em>considered</em></h2>
+  <div class="specs-grid">
+    <div class="spec-card reveal"><div class="spec-icon">⚡</div><div class="spec-value">USB-C</div><div class="spec-label">Charging Port</div></div>
+    <div class="spec-card reveal"><div class="spec-icon">🎛️</div><div class="spec-value">3</div><div class="spec-label">Intensity Modes</div></div>
+    <div class="spec-card reveal"><div class="spec-icon">📡</div><div class="spec-value">BLE</div><div class="spec-label">Connectivity</div></div>
+    <div class="spec-card reveal"><div class="spec-icon">🔋</div><div class="spec-value">78%</div><div class="spec-label">Demo Battery</div></div>
+    <div class="spec-card reveal"><div class="spec-icon">💡</div><div class="spec-value">LED</div><div class="spec-label">Mode Indicator</div></div>
+    <div class="spec-card reveal"><div class="spec-icon">🍓</div><div class="spec-value">100%</div><div class="spec-label">Natural Essence</div></div>
+    <div class="spec-card reveal"><div class="spec-icon">🪞</div><div class="spec-value">Built-in</div><div class="spec-label">Retractable Mirror</div></div>
+    <div class="spec-card reveal"><div class="spec-icon">📱</div><div class="spec-value">iOS+</div><div class="spec-label">App Compatible</div></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <div class="cta-inner">
+    <h2 class="cta-title reveal">Ready to redefine<br><em>your beauty ritual?</em></h2>
+    <p class="cta-sub reveal">Join thousands who've upgraded their lip care. Smart. Scented. Stunning.</p>
+    <div class="price-tag reveal"><sup>₹</sup>2,499</div>
+    <div class="cta-btns reveal">
+      <button class="btn-gold">Pre-Order Now</button>
+      <button class="btn-outline-white">Learn More</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Smart<span>Balm</span></div>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Contact</a>
+    <a href="#">Support</a>
+  </div>
+  <div class="footer-copy">© 2025 SmartBalm. IoT Beauty Innovation.</div>
+</footer>
+
+<script>
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 60);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => observer.observe(r));
+
+  const modeData = {
+    light:  { pct: 33,  frag: 28, hyd: 55, berries: '🍓',     appLast: 'Light'  },
+    medium: { pct: 66,  frag: 60, hyd: 72, berries: '🍓🍓',   appLast: 'Medium' },
+    heavy:  { pct: 100, frag: 92, hyd: 88, berries: '🍓🍓🍓', appLast: 'Heavy'  },
+  };
+
+  function setMode(mode) {
+    document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('active'));
+    document.getElementById('mode-' + mode).classList.add('active');
+    const d = modeData[mode];
+    document.getElementById('iv-fill').style.width   = d.pct  + '%';
+    document.getElementById('frag-fill').style.width = d.frag + '%';
+    document.getElementById('hyd-fill').style.width  = d.hyd  + '%';
+    document.getElementById('pct-label').textContent  = d.pct  + '%';
+    document.getElementById('frag-label').textContent = d.frag + '%';
+    document.getElementById('hyd-label').textContent  = d.hyd  + '%';
+    document.getElementById('berry-display').textContent = d.berries;
+  }
+
+  function appMode(mode, el) {
+    document.querySelectorAll('.ps-mode-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('app-last').textContent = modeData[mode].appLast;
+    setMode(mode);
+  }
+
+  const track = document.getElementById('marqueeTrack');
+  track.innerHTML += track.innerHTML;
+</script>
+</body>
+</html>
